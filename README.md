@@ -32,6 +32,17 @@ The containers apply the configuration from the manual steps for you:
 * `kernel.json`: `ISYSML_API_BASE_PATH` is set to `http://api:9000`, so `%publish` uses the local API.
 * Play's allowed-hosts filter is extended so requests to `api:9000` are accepted. By default the API accepts any host name or IP, so it can be reached from other machines. To restrict it, set `ALLOWED_HOSTS` in `.env` (comma separated, e.g. `ALLOWED_HOSTS=localhost,api,10.0.0.5`).
 * `sbt run` is kept alive with an open stdin (Play dev mode stops on EOF inside a container).
+* `DELETE /projects/{id}` answers with a small JSON object (`api/patch-delete.sh`). Without it the API deleted the project but then failed with HTTP 500 while serialising it.
+
+### Deleting projects through the API
+
+The API Services database cannot delete a project that still has commits (`violates foreign key constraint ... on table commit`, HTTP 500). Run this once per database to make the project-owned tables cascade:
+
+```bash
+docker compose exec -T postgres psql -U postgres -d sysml2 < scripts/enable-project-delete.sql
+```
+
+Safe to run again. Element data is not removed, because identities can be shared between projects.
 
 Host ports are set in `.env` too (`POSTGRES_PORT`, `API_PORT`, `JUPYTER_PORT`; defaults 5432, 9000, 8888). Change them if a port is already in use, and use the new port in the URLs above.
 

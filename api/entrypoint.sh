@@ -18,6 +18,8 @@ HOSTS_CONF=$(printf '%s' "${ALLOWED_HOSTS:-.}" | awk -v RS=, 'NF{gsub(/^[ \t]+|[
 printf '\nplay.filters.hosts.allowed = [%s]\n' "$HOSTS_CONF" >> /app/conf/application.conf
 tail -n 2 /app/conf/application.conf
 
+/patch-delete.sh || true
+
 cd /app
 # Play dev mode stops on stdin EOF; keep stdin open forever
 tail -f /dev/null | sbt run

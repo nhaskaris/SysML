@@ -18,7 +18,7 @@ RUN git clone https://github.com/Systems-Modeling/SysML-v2-API-Services.git . \
 # Warm the dependency cache at build time (shared volume refreshes at runtime if needed)
 RUN sbt -batch update || true
 
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY entrypoint.sh patch-delete.sh /
+RUN chmod +x /entrypoint.sh /patch-delete.sh
 EXPOSE 9000
 ENTRYPOINT ["/entrypoint.sh"]
